@@ -1,301 +1,1020 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rémi RIQUART — Photographe</title>
+  <title>Émile Vasseur — Photographie</title>
+  <meta name="description" content="Portfolio photographique d'Émile Vasseur — Portraits, Architecture, Paysages et Photographie de rue." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts : Cormorant Garamond (Serif éditorial) & Inter (Interface épurée) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FAF9F6',
+            ink: '#171717',
+            obsidian: '#0D0D0D',
+            stoneLight: '#E8E6E1',
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
-    :root {
-      --bg: #0f0f11;
-      --surface: #18181b;
-      --text: #f4f4f5;
-      --muted: #a1a1aa;
-      --accent: #ffffff;
-      --border: #27272a;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    /* Transitions douces pour le changement de thème et les vues */
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
+      transition: background-color 0.4s ease, color 0.4s ease;
     }
 
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1.25rem 6%;
-      background: rgba(15, 15, 17, 0.85);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
+    /* Grille Masonry CSS fluide pour respecter les ratios variés des photos */
+    .photo-masonry {
+      column-count: 1;
+      column-gap: 1.75rem;
+    }
+    @media (min-width: 640px) {
+      .photo-masonry {
+        column-count: 2;
+      }
+    }
+    @media (min-width: 1024px) {
+      .photo-masonry {
+        column-count: 3;
+      }
     }
 
-    .logo {
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      text-decoration: none;
-      color: var(--text);
-    }
-
-    nav a {
-      color: var(--muted);
-      text-decoration: none;
-      margin-left: 1.5rem;
-      font-size: 0.95rem;
-      transition: color 0.2s;
-    }
-
-    nav a:hover { color: var(--text); }
-
-    .hero {
-      padding: 6rem 6% 4rem;
-      max-width: 900px;
-    }
-
-    .hero h1 {
-      font-size: clamp(2.2rem, 5vw, 4rem);
-      line-height: 1.1;
-      font-weight: 500;
-      margin-bottom: 1rem;
-    }
-
-    .hero p {
-      color: var(--muted);
-      font-size: 1.1rem;
-      max-width: 60ch;
-      margin-bottom: 2rem;
-    }
-
-    .btn {
-      display: inline-block;
-      padding: 0.8rem 1.4rem;
-      background: var(--accent);
-      color: var(--bg);
-      text-decoration: none;
-      font-weight: 600;
-      border-radius: 4px;
-      border: none;
-      cursor: pointer;
-    }
-
-    section {
-      padding: 4rem 6%;
-      border-top: 1px solid var(--border);
-    }
-
-    h2 {
-      font-size: 1.5rem;
-      font-weight: 500;
+    .photo-card {
+      break-inside: avoid;
       margin-bottom: 1.75rem;
+      transform: translateZ(0);
     }
 
-    .filters {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      margin-bottom: 1.5rem;
+    /* Animation d'apparition des sections et cartes */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    .filter-btn {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 0.45rem 0.9rem;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 0.9rem;
-    }
-
-    .filter-btn.active,
-    .filter-btn:hover {
-      color: var(--bg);
-      background: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .gallery {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 1rem;
-    }
-
-    .photo {
-      position: relative;
-      aspect-ratio: 4 / 5;
-      overflow: hidden;
-      background: var(--surface);
-      border-radius: 4px;
-      cursor: pointer;
-    }
-
-    .photo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.35s ease;
-    }
-
-    .photo:hover img { transform: scale(1.04); }
-
-    .about-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 2rem;
-      color: var(--muted);
-    }
-
-    form {
-      display: grid;
-      gap: 1rem;
-      max-width: 560px;
-    }
-
-    input, textarea {
-      width: 100%;
-      padding: 0.85rem 1rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      color: var(--text);
-      font: inherit;
-    }
-
-    footer {
-      padding: 2rem 6%;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.9rem;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-
-    /* Lightbox */
-    .lightbox {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.92);
+    /* Masquer la barre de défilement sur les filtres mobiles */
+    .no-scrollbar::-webkit-scrollbar {
       display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 2rem;
-      z-index: 50;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
 
-    .lightbox.open { display: flex; }
-
-    .lightbox img {
-      max-width: 92vw;
-      max-height: 88vh;
-      object-fit: contain;
-      border-radius: 4px;
+    /* Curseur loupe subtil sur les photos */
+    .cursor-zoom {
+      cursor: zoom-in;
     }
   </style>
 </head>
-<body>
-  <header>
-    <a class="logo" href="#">Rémi RIQUART</a>
-    <nav>
-      <a href="#galerie">Galerie</a>
-      <a href="#apropos">À propos</a>
-      <a href="#contact">Contact</a>
-    </nav>
+
+<body class="bg-paper text-ink dark:bg-obsidian dark:text-neutral-100 font-sans antialiased min-h-screen flex flex-col selection:bg-neutral-900 selection:text-white dark:selection:bg-neutral-100 dark:selection:text-neutral-900">
+
+  <!-- ================= EN-TÊTE / NAVIGATION ================= -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-paper/85 dark:bg-obsidian/85 border-b border-neutral-200/70 dark:border-neutral-800/80 transition-colors">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-20 flex items-center justify-between">
+      <!-- Identité du photographe -->
+      <button onclick="switchView('galerie')" class="text-left group focus:outline-none">
+        <span class="block font-serif text-2xl sm:text-3xl tracking-tight font-medium">Émile Vasseur</span>
+        <span class="block text-[10px] uppercase tracking-[0.25em] text-neutral-500 dark:text-neutral-400 -mt-1">Photographie Auteur &amp; Commande</span>
+      </button>
+
+      <!-- Menu principal + Bascule Thème -->
+      <div class="flex items-center gap-5 sm:gap-9">
+        <nav aria-label="Navigation principale" class="flex items-center gap-5 sm:gap-8 text-xs sm:text-sm tracking-wide">
+          <button
+            data-nav="galerie"
+            onclick="switchView('galerie')"
+            class="nav-btn relative py-1 font-medium text-neutral-900 dark:text-white transition-colors"
+          >
+            Galerie
+            <span class="nav-indicator absolute bottom-0 left-0 w-full h-[1.5px] bg-neutral-900 dark:bg-white transition-transform origin-left scale-x-100"></span>
+          </button>
+
+          <button
+            data-nav="apropos"
+            onclick="switchView('apropos')"
+            class="nav-btn relative py-1 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors"
+          >
+            À propos
+            <span class="nav-indicator absolute bottom-0 left-0 w-full h-[1.5px] bg-neutral-900 dark:bg-white transition-transform origin-left scale-x-0"></span>
+          </button>
+
+          <button
+            data-nav="contact"
+            onclick="switchView('contact')"
+            class="nav-btn relative py-1 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors"
+          >
+            Contact
+            <span class="nav-indicator absolute bottom-0 left-0 w-full h-[1.5px] bg-neutral-900 dark:bg-white transition-transform origin-left scale-x-0"></span>
+          </button>
+        </nav>
+
+        <!-- Séparateur -->
+        <div class="h-4 w-[1px] bg-neutral-300 dark:bg-neutral-800 hidden sm:block"></div>
+
+        <!-- Bouton Thème Papier Clair / Galerie Sombre -->
+        <button
+          id="themeToggle"
+          onclick="toggleTheme()"
+          aria-label="Basculer entre le thème clair et sombre"
+          title="Changer d'ambiance (Papier / Chambre noire)"
+          class="p-2.5 rounded-full border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors focus:outline-none"
+        >
+          <!-- Icône Soleil (visible en mode sombre) -->
+          <svg id="iconSun" class="w-4 h-4 hidden text-neutral-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <!-- Icône Lune (visible en mode clair) -->
+          <svg id="iconMoon" class="w-4 h-4 text-neutral-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+        </button>
+      </div>
+    </div>
   </header>
 
-  <main>
-    <section class="hero" style="border-top: none;">
-      <h1>Lumière naturelle, instants bruts.</h1>
-      <p>Photographe éditorial et portraitiste basé à Aix en provence Séances studio, reportages et commandes pour marques.</p>
-      <a class="btn" href="#contact">Réserver une séance</a>
-    </section>
+  <!-- ================= CONTENU PRINCIPAL ================= -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-16">
 
-    <section id="galerie">
-      <h2>Sélection</h2>
-      <div class="filters">
-        <button class="filter-btn active" data-filter="all">Tout</button>
-        <button class="filter-btn" data-filter="portrait">Portraits</button>
-        <button class="filter-btn" data-filter="voyage">Voyage</button>
-        <button class="filter-btn" data-filter="edito">Édito</button>
+    <!-- ==================== VUE 1 : GALERIE ==================== -->
+    <section id="view-galerie" class="animate-fade-up">
+      <!-- Accroche éditoriale -->
+      <div class="max-w-3xl mb-12 sm:mb-16">
+        <p class="text-[11px] uppercase tracking-[0.25em] text-neutral-500 dark:text-neutral-400 mb-3">Sélection 2022 — 2026</p>
+        <h1 class="font-serif text-3xl sm:text-5xl font-normal leading-tight tracking-tight text-neutral-900 dark:text-neutral-50">
+          Observer le silence des lignes, la lumière naturelle et les présences discrètes.
+        </h1>
       </div>
 
-      <div class="gallery">
-        <figure class="photo" data-category="portrait">
-          <img src="https://unsplash.com" alt="Portrait en lumière douce" />
-        </figure>
-        <figure class="photo" data-category="voyage">
-          <img src="https://unsplash.com" alt="Littoral au lever du jour" />
-        </figure>
-        <figure class="photo" data-category="edito">
-          <img src="https://unsplash.com" alt="Silhouette mode urbaine" />
-        </figure>
-        <figure class="photo" data-category="voyage">
-          <img src="https://unsplash.com" alt="Vallée brumeuse" />
-        </figure>
+      <!-- Barre de filtres par séries + compteur discret -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-10 border-b border-neutral-200/80 dark:border-neutral-800/80">
+        <div id="filterContainer" class="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar py-1">
+          <!-- Boutons injectés dynamiquement par JS -->
+        </div>
+
+        <div class="text-xs tracking-widest uppercase text-neutral-400 dark:text-neutral-500 shrink-0">
+          <span id="photoCountLabel">12 œuvres</span>
+        </div>
+      </div>
+
+      <!-- Grille photographique Masonry -->
+      <div id="galleryGrid" class="photo-masonry">
+        <!-- Cartes photos générées par JS -->
       </div>
     </section>
 
-    <section id="apropos">
-      <h2>À propos</h2>
-      <div class="about-grid">
-        <p>J'accompagne artistes, créateurs et magazines avec une approche discrète, centrée sur la matière et la narration.</p>
-        <p><strong>Prestations :</strong> Portraits, lookbooks, événements intimistes, tirages numérotés.</p>
+    <!-- ==================== VUE 2 : À PROPOS ==================== -->
+    <section id="view-apropos" class="hidden animate-fade-up">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        <!-- Portrait du photographe -->
+        <div class="lg:col-span-5">
+          <div class="overflow-hidden rounded-lg bg-neutral-200 dark:bg-neutral-900 aspect-[4/5]">
+            <img
+              src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1000&q=80"
+              onerror="this.onerror=null;this.src='https://placehold.co/800x1000/1f1f1f/e5e5e5?text=Portrait+Photographe';"
+              alt="Portrait d'Émile Vasseur"
+              class="w-full h-full object-cover grayscale contrast-105 hover:grayscale-0 transition-all duration-700"
+            />
+          </div>
+          <div class="mt-4 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
+            <span>Basé entre Paris &amp; Lyon</span>
+            <span>Disponible sur commande</span>
+          </div>
+        </div>
+
+        <!-- Démarche, expositions, matériel & prestations -->
+        <div class="lg:col-span-7 space-y-12">
+          <!-- Démarche artistique -->
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.25em] text-neutral-500 dark:text-neutral-400 mb-3">Démarche artistique</p>
+            <h2 class="font-serif text-3xl sm:text-4xl font-normal leading-snug mb-6">
+              Une photographie lente, attachée à la matière de la lumière et à l'architecture du quotidien.
+            </h2>
+            <div class="space-y-4 text-sm sm:text-base text-neutral-600 dark:text-neutral-300 leading-relaxed font-light">
+              <p>
+                Photographe indépendant depuis huit ans, je développe un travail documentaire et contemplatif autour de la relation entre l'humain et son territoire. Qu'il s'agisse d'un portrait éditorial, d'un volume de béton brut ou d'un littoral brumeux, je privilégie toujours la lumière disponible et une économie de moyens.
+              </p>
+              <p>
+                Formé à l'argentique moyen format avant d'adopter un flux hybride, j'accorde autant d'importance au rythme d'une série qu'à l'image isolée, en pensant chaque projet pour le papier autant que pour l'écran.
+              </p>
+            </div>
+          </div>
+
+          <!-- Grille Parcours / Expositions & Matériel -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-10 pt-8 border-t border-neutral-200 dark:border-neutral-800">
+            <!-- Expositions sélectionnées -->
+            <div>
+              <h3 class="font-serif text-xl mb-4 text-neutral-900 dark:text-white">Expositions &amp; Publications</h3>
+              <ul class="space-y-3.5 text-sm text-neutral-600 dark:text-neutral-300 font-light">
+                <li class="flex justify-between gap-4">
+                  <span><strong class="font-medium text-neutral-900 dark:text-neutral-100">Les Silences Minéraux</strong> — Galerie L'Angle, Paris</span>
+                  <span class="text-neutral-400 shrink-0">2025</span>
+                </li>
+                <li class="flex justify-between gap-4">
+                  <span><strong class="font-medium text-neutral-900 dark:text-neutral-100">Festival Circulation(s)</strong> — Sélection collective</span>
+                  <span class="text-neutral-400 shrink-0">2024</span>
+                </li>
+                <li class="flex justify-between gap-4">
+                  <span><strong class="font-medium text-neutral-900 dark:text-neutral-100">Revue Ciel Variable</strong> — Portfolio 12 pages</span>
+                  <span class="text-neutral-400 shrink-0">2023</span>
+                </li>
+                <li class="flex justify-between gap-4">
+                  <span><strong class="font-medium text-neutral-900 dark:text-neutral-100">Rencontres d'Arles</strong> — Lecture de portfolios</span>
+                  <span class="text-neutral-400 shrink-0">2022</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Matériel utilisé -->
+            <div>
+              <h3 class="font-serif text-xl mb-4 text-neutral-900 dark:text-white">Boîtiers &amp; Optiques</h3>
+              <ul class="space-y-2.5 text-sm text-neutral-600 dark:text-neutral-300 font-light">
+                <li>• Système télémétrique numérique plein format</li>
+                <li>• Focales fixes 28 mm f/2, 35 mm f/1.4 &amp; 50 mm f/2</li>
+                <li>• Moyen format argentique 6×7 (Kodak Portra &amp; Tri-X 400)</li>
+                <li>• Tirages d'art réalisés sur papier Hahnemühle Photo Rag 308g</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Prestations proposées -->
+          <div class="pt-8 border-t border-neutral-200 dark:border-neutral-800">
+            <h3 class="font-serif text-2xl mb-6 text-neutral-900 dark:text-white">Prestations &amp; Commandes</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              <div class="p-5 rounded-lg border border-neutral-200/90 dark:border-neutral-800 bg-white/50 dark:bg-neutral-900/40">
+                <p class="text-xs uppercase tracking-widest text-neutral-400 mb-2">01</p>
+                <h4 class="font-serif text-lg font-medium mb-1.5">Architecture &amp; Espaces</h4>
+                <p class="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">Reportages pour cabinets d'architectes, designers d'intérieur, hôtellerie et patrimoine.</p>
+              </div>
+              <div class="p-5 rounded-lg border border-neutral-200/90 dark:border-neutral-800 bg-white/50 dark:bg-neutral-900/40">
+                <p class="text-xs uppercase tracking-widest text-neutral-400 mb-2">02</p>
+                <h4 class="font-serif text-lg font-medium mb-1.5">Portrait Éditorial</h4>
+                <p class="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">Portraits d'artistes, d'artisans et de dirigeants en lumière naturelle pour la presse et l'édition.</p>
+              </div>
+              <div class="p-5 rounded-lg border border-neutral-200/90 dark:border-neutral-800 bg-white/50 dark:bg-neutral-900/40">
+                <p class="text-xs uppercase tracking-widest text-neutral-400 mb-2">03</p>
+                <h4 class="font-serif text-lg font-medium mb-1.5">Tirages Numérotés</h4>
+                <p class="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">Éditions limitées à 15 exemplaires, signées et accompagnées d'un certificat d'authenticité.</p>
+              </div>
+            </div>
+
+            <div class="mt-8">
+              <button
+                onclick="switchView('contact')"
+                class="inline-flex items-center gap-3 px-6 py-3 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs uppercase tracking-widest hover:opacity-90 transition-opacity"
+              >
+                Discuter d'un projet
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section id="contact">
-      <h2>Contact</h2>
-      <form onsubmit="event.preventDefault(); alert('Merci, votre message a bien été préparé.');">
-        <input type="text" placeholder="Votre nom" required />
-        <input type="email" placeholder="Votre e-mail" required />
-        <textarea rows="4" placeholder="Parlez-moi de votre projet, dates et lieu..." required></textarea>
-        <button class="btn" type="submit">Envoyer</button>
-      </form>
+    <!-- ==================== VUE 3 : CONTACT ==================== -->
+    <section id="view-contact" class="hidden animate-fade-up">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 max-w-5xl mx-auto">
+        <!-- Coordonnées & infos -->
+        <div class="lg:col-span-5 space-y-8">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.25em] text-neutral-500 dark:text-neutral-400 mb-3">Contact &amp; Commandes</p>
+            <h2 class="font-serif text-3xl sm:text-4xl font-normal leading-tight mb-4">
+              Échanger autour d'une série, d'une commande ou d'un tirage.
+            </h2>
+            <p class="text-sm text-neutral-600 dark:text-neutral-400 font-light leading-relaxed">
+              Pour toute demande de devis éditorial, d'acquisition de tirage d'art ou de collaboration, utilisez ce formulaire ou écrivez directement par courriel. Réponse sous 48 heures ouvrées.
+            </p>
+          </div>
+
+          <div class="space-y-5 pt-4 border-t border-neutral-200 dark:border-neutral-800 text-sm">
+            <div>
+              <p class="text-[11px] uppercase tracking-widest text-neutral-400 mb-1">Courriel direct</p>
+              <div class="flex items-center gap-3">
+                <a href="mailto:atelier@emilevasseur.fr" class="font-medium hover:underline">atelier@emilevasseur.fr</a>
+                <button
+                  type="button"
+                  onclick="copyEmail()"
+                  id="copyEmailBtn"
+                  class="text-[11px] px-2.5 py-1 rounded border border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors"
+                >
+                  Copier
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-[11px] uppercase tracking-widest text-neutral-400 mb-1">Atelier</p>
+              <p class="text-neutral-600 dark:text-neutral-300 font-light">14 rue des Vinaigriers, 75010 Paris<br />Déplacements en France et en Europe</p>
+            </div>
+
+            <div>
+              <p class="text-[11px] uppercase tracking-widest text-neutral-400 mb-2">Réseaux &amp; Carnets</p>
+              <div class="flex flex-wrap items-center gap-5 text-xs uppercase tracking-wider">
+                <a href="#instagram" onclick="event.preventDefault()" class="hover:opacity-60 transition-opacity">Instagram ↗</a>
+                <a href="#behance" onclick="event.preventDefault()" class="hover:opacity-60 transition-opacity">Behance ↗</a>
+                <a href="#glass" onclick="event.preventDefault()" class="hover:opacity-60 transition-opacity">Glass.photo ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulaire prêt pour Formspree -->
+        <div class="lg:col-span-7">
+          <!-- Astuce GitHub Pages : remplacez l'attribut action par https://formspree.io/f/VOTRE_ID et retirez la simulation JS si souhaité -->
+          <form
+            id="contactForm"
+            action="https://formspree.io/f/votre_identifiant"
+            method="POST"
+            onsubmit="handleContactSubmit(event)"
+            class="p-6 sm:p-9 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/50 space-y-6"
+          >
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="name" class="block text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2">Nom complet *</label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  required
+                  placeholder="Camille Laurent"
+                  class="w-full px-4 py-3 rounded-lg bg-transparent border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:border-neutral-900 dark:focus:border-white transition-colors"
+                />
+              </div>
+              <div>
+                <label for="email" class="block text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2">Adresse e-mail *</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  required
+                  placeholder="camille@studio.fr"
+                  class="w-full px-4 py-3 rounded-lg bg-transparent border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:border-neutral-900 dark:focus:border-white transition-colors"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="subject" class="block text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2">Objet de la demande</label>
+              <select
+                id="subject"
+                name="subject"
+                class="w-full px-4 py-3 rounded-lg bg-paper dark:bg-obsidian border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:border-neutral-900 dark:focus:border-white transition-colors"
+              >
+                <option value="commande">Commande photographique / Reportage</option>
+                <option value="tirage">Acquisition d'un tirage d'art</option>
+                <option value="exposition">Exposition / Presse &amp; Édition</option>
+                <option value="autre">Autre demande</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="message" class="block text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2">Message *</label>
+              <textarea
+                id="message"
+                name="message"
+                rows="5"
+                required
+                placeholder="Décrivez votre projet, vos dates envisagées ou le titre de l'œuvre souhaitée..."
+                class="w-full px-4 py-3 rounded-lg bg-transparent border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:border-neutral-900 dark:focus:border-white transition-colors resize-y"
+              ></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+              <p class="text-[11px] text-neutral-400">
+                Compatible Formspree pour hébergement statique GitHub Pages.
+              </p>
+              <button
+                type="submit"
+                id="submitBtn"
+                class="px-7 py-3.5 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs uppercase tracking-widest font-medium hover:opacity-90 transition-opacity shrink-0"
+              >
+                Envoyer le message
+              </button>
+            </div>
+
+            <!-- Message de confirmation simulé (sans alert()) -->
+            <div id="formFeedback" class="hidden p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-emerald-900 dark:text-emerald-200 text-xs leading-relaxed">
+              Merci pour votre message. Dans ce prototype, l'envoi est simulé avec succès — sur GitHub Pages, il vous suffira de remplacer l'identifiant Formspree dans la balise <code>&lt;form&gt;</code> pour recevoir les courriels directement.
+            </div>
+          </form>
+        </div>
+      </div>
     </section>
+
   </main>
 
-  <footer>
-    <span>© 2026 Camille Laurent</span>
-    <span>bonjour@exemple.fr</span>
+  <!-- ================= PIED DE PAGE ================= -->
+  <footer class="border-t border-neutral-200/70 dark:border-neutral-800/80 mt-16">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500 dark:text-neutral-400">
+      <p>© 2026 Émile Vasseur — Tous droits réservés. Photographies de démonstration via Unsplash.</p>
+      <p class="tracking-wider uppercase text-[10px]">Propulsé en statique • Prêt pour GitHub Pages</p>
+    </div>
   </footer>
 
-  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
-    <img id="lightbox-img" src="" alt="" />
+  <!-- ================= VISIONNEUSE PLEIN ÉCRAN (LIGHTBOX) ================= -->
+  <div
+    id="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Visionneuse photographique plein écran"
+    class="fixed inset-0 z-50 hidden bg-neutral-950/95 backdrop-blur-md text-neutral-100 flex-col justify-between select-none opacity-0 transition-opacity duration-300"
+  >
+    <!-- Barre supérieure : Compteur + Contrôles (EXIF, Plein écran natif, Fermer) -->
+    <div class="flex items-center justify-between px-5 sm:px-8 py-4 z-20">
+      <!-- Compteur d'images -->
+      <div class="text-xs tracking-[0.25em] font-mono text-neutral-400">
+        <span id="lbCounter">01 / 12</span>
+      </div>
+
+      <!-- Actions Lightbox -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Bouton Afficher/Masquer EXIF -->
+        <button
+          type="button"
+          id="toggleExifBtn"
+          onclick="toggleExif()"
+          class="px-3 py-1.5 rounded-md border border-neutral-800 hover:border-neutral-600 text-[11px] uppercase tracking-wider text-neutral-300 transition-colors"
+          title="Afficher ou masquer les données techniques EXIF"
+        >
+          EXIF : <span id="exifStateLabel">ON</span>
+        </button>
+
+        <!-- Bouton Plein écran natif du navigateur -->
+        <button
+          type="button"
+          onclick="toggleNativeFullscreen()"
+          class="p-2 rounded-md border border-neutral-800 hover:border-neutral-600 text-neutral-300 hover:text-white transition-colors"
+          title="Basculer en plein écran"
+          aria-label="Plein écran"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+          </svg>
+        </button>
+
+        <!-- Bouton Fermer (Échap) -->
+        <button
+          type="button"
+          onclick="closeLightbox()"
+          class="p-2 rounded-md border border-neutral-800 hover:border-neutral-600 text-neutral-300 hover:text-white transition-colors"
+          title="Fermer (Échap)"
+          aria-label="Fermer la visionneuse"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Zone centrale : Image + Flèches Précédent / Suivant -->
+    <div
+      id="lbStage"
+      class="relative flex-grow flex items-center justify-center px-4 sm:px-16 overflow-hidden"
+      onclick="handleStageBackdropClick(event)"
+    >
+      <!-- Bouton Précédent -->
+      <button
+        type="button"
+        onclick="prevPhoto(event)"
+        aria-label="Photographie précédente"
+        class="absolute left-3 sm:left-6 z-20 p-3 rounded-full bg-neutral-900/70 hover:bg-neutral-800 border border-neutral-800 text-neutral-200 transition-colors focus:outline-none"
+      >
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+        </svg>
+      </button>
+
+      <!-- Image haute résolution -->
+      <figure class="max-h-[74vh] max-w-[90vw] sm:max-w-[80vw] flex items-center justify-center">
+        <img
+          id="lbImage"
+          src=""
+          alt=""
+          class="max-h-[74vh] max-w-full w-auto h-auto object-contain rounded shadow-2xl transition-opacity duration-300"
+        />
+      </figure>
+
+      <!-- Bouton Suivant -->
+      <button
+        type="button"
+        onclick="nextPhoto(event)"
+        aria-label="Photographie suivante"
+        class="absolute right-3 sm:right-6 z-20 p-3 rounded-full bg-neutral-900/70 hover:bg-neutral-800 border border-neutral-800 text-neutral-200 transition-colors focus:outline-none"
+      >
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Barre inférieure : Légende éditoriale + Données EXIF masquables -->
+    <div class="px-5 sm:px-10 py-5 border-t border-neutral-900 bg-neutral-950/80 z-20">
+      <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.2em] text-neutral-400 mb-1">
+            <span id="lbCategory">Architecture</span>
+            <span>•</span>
+            <span id="lbLocation">Marseille, France</span>
+          </div>
+          <h3 id="lbTitle" class="font-serif text-xl sm:text-2xl text-white font-normal">Titre de l'œuvre</h3>
+        </div>
+
+        <!-- Bloc EXIF simulé -->
+        <div id="lbExifContainer" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-neutral-400 transition-opacity duration-200">
+          <span id="lbCamera">Leica M11</span>
+          <span class="text-neutral-700">|</span>
+          <span id="lbFocal">35 mm</span>
+          <span class="text-neutral-700">|</span>
+          <span id="lbAperture">f/2.8</span>
+          <span class="text-neutral-700">|</span>
+          <span id="lbShutter">1/500 s</span>
+          <span class="text-neutral-700">|</span>
+          <span id="lbIso">ISO 160</span>
+        </div>
+      </div>
+    </div>
   </div>
 
+  <!-- ================= LOGIQUE JAVASCRIPT PURE ================= -->
   <script>
-    const filterButtons = document.querySelectorAll('.filter-btn');
-    const photos = document.querySelectorAll('.photo');
-    const lightbox = document.getElementById('lightbox');
-    const lightboxImg = document.getElementById('lightbox-img');
+    /**
+     * Catalogue photographique : 12 œuvres réparties en 4 séries cohérentes
+     * (Portraits, Architecture, Paysages, Rue) avec ratios variés et métadonnées EXIF.
+     */
+    const PHOTOS = [
+      {
+        id: 1,
+        title: "Béton et Zénith",
+        category: "Architecture",
+        location: "Marseille, France",
+        thumb: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80",
+        full: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1800&q=85",
+        exif: { camera: "Leica M11", focal: "28 mm", aperture: "f/8.0", shutter: "1/1000 s", iso: "ISO 64" }
+      },
+      {
+        id: 2,
+        title: "Clara à l'Atelier",
+        category: "Portraits",
+        location: "Paris 11e, France",
+        thumb: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=80",
+        full: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1800&q=85",
+        exif: { camera: "Leica M11", focal: "50 mm", aperture: "f/2.0", shutter: "1/320 s", iso: "ISO 200" }
+      },
+      {
+        id: 3,
+        title: "Brume sur le Fjord",
+        category: "Paysages",
+        location: "Îles Lofoten, Norvège",
+        thumb: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80",
+        full: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1800&q=85",
+        exif: { camera: "Mamiya 7 II", focal: "65 mm", aperture: "f/11", shutter: "1/125 s", iso: "Portra 400" }
+      },
+      {
+        id: 4,
+        title: "Traversée Nocturne",
+        category: "Rue",
+        location: "Shinjuku, Tokyo",
+        thumb: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=900&q=80",
+        full: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1800&q=85",
+        exif: { camera: "Leica M11", focal: "35 mm", aperture: "f/1.4", shutter: "1/160 s", iso: "ISO 1600" }
+      },
+      {
+        id: 5,
+        title: "Courbe Minérale",
+        category: "Architecture",
+        location: "Valence, Espagne",
+        thumb: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80",
+        full: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=85",
+        exif: { camera: "Leica M11", focal: "28 mm", aperture: "f/8.0", shutter: "1/640 s", iso: "ISO 100" }
+      },
+      {
+        id: 6,
+        title: "Regard d'Hiver",
+        category: "Portraits",
+        location: "Lyon, France",
+        thumb: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=900&q=80",
+        full: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=1800&q=85",
+        exif: { camera: "Mamiya 7 II", focal: "80 mm", aperture: "f/4.0", shutter: "1/250 s", iso: "Tri-X 400" }
+      },
+      {
+        id: 7,
+        title: "L'Heure Bleue sur l'Asphalte",
+        category: "Rue",
+        location: "Lisbonne, Portugal",
+        thumb: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=900&q=80",
+        full: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1800&q=85",
+        exif: { camera: "Leica M11", focal: "35 mm", aperture: "f/2.8", shutter: "1/250 s", iso: "ISO 400" }
+      },
+      {
+        id: 8,
+        title: "Crête Silencieuse",
+        category: "Paysages",
+        location: "Dolomites, Italie",
+        thumb: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
+        full: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1800&q=85",
+        exif: { camera: "Leica M11", focal: "50 mm", aperture: "f/8.0", shutter: "1/800 s", iso: "ISO 64" }
+      },
+      {
+        id: 9,
+        title: "Escaliers en Contre-Jour",
+        category: "Architecture",
+        location: "Zurich, Suisse",
+        thumb: "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=900&q=80",
+        full: "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1800&q=85",
+        exif: { camera: "Leica M11", focal: "28 mm", aperture: "f/5.6", shutter: "1/400 s", iso: "ISO 200" }
+      },
+      {
+        id: 10,
+        title: "Le Luthier",
+        category: "Portraits",
+        location: "Crémone, Italie",
+        thumb: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=80",
+        full: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1800&q=85",
+        exif: { camera: "Leica M11", focal: "50 mm", aperture: "f/2.0", shutter: "1/200 s", iso: "ISO 320" }
+      },
+      {
+        id: 11,
+        title: "Marée Basse d'Octobre",
+        category: "Paysages",
+        location: "Finistère, France",
+        thumb: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+        full: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1800&q=85",
+        exif: { camera: "Mamiya 7 II", focal: "65 mm", aperture: "f/8.0", shutter: "1/60 s", iso: "Portra 160" }
+      },
+      {
+        id: 12,
+        title: "Ombre Portée sous les Arcades",
+        category: "Rue",
+        location: "Bologne, Italie",
+        thumb: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=900&q=80",
+        full: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1800&q=85",
+        exif: { camera: "Leica M11", focal: "35 mm", aperture: "f/5.6", shutter: "1/1000 s", iso: "ISO 125" }
+      }
+    ];
 
-    filterButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        filterButtons.forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        const filter = btn.dataset.filter;
-        photos.forEach((photo) => {
-          photo.style.display = filter === 'all' || photo.dataset.category === filter ? '' : 'none';
-        });
+    const CATEGORIES = ["Tout", "Portraits", "Architecture", "Paysages", "Rue"];
+
+    // État de l'application
+    let activeCategory = "Tout";
+    let filteredPhotos = [...PHOTOS];
+    let currentLightboxIndex = 0;
+    let showExif = true;
+
+    // État tactile pour le balayage (swipe) mobile dans la Lightbox
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    /* ==================== GESTION DU THÈME (CLAIR / SOMBRE) ==================== */
+    function initTheme() {
+      try {
+        const savedTheme = localStorage.getItem("portfolio_theme");
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {
+        // Fallback silencieux si localStorage est restreint
+      }
+      updateThemeIcons();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      try {
+        localStorage.setItem("portfolio_theme", isDark ? "dark" : "light");
+      } catch (e) {}
+      updateThemeIcons();
+    }
+
+    function updateThemeIcons() {
+      const isDark = document.documentElement.classList.contains("dark");
+      document.getElementById("iconSun").classList.toggle("hidden", !isDark);
+      document.getElementById("iconMoon").classList.toggle("hidden", isDark);
+    }
+
+    /* ==================== NAVIGATION ENTRE LES 3 VUES ==================== */
+    function switchView(viewName) {
+      const views = ["galerie", "apropos", "contact"];
+      views.forEach((v) => {
+        const section = document.getElementById(`view-${v}`);
+        if (v === viewName) {
+          section.classList.remove("hidden");
+          // Relancer l'animation fluide
+          section.classList.remove("animate-fade-up");
+          void section.offsetWidth;
+          section.classList.add("animate-fade-up");
+        } else {
+          section.classList.add("hidden");
+        }
       });
+
+      // Mettre à jour l'état actif des boutons de navigation
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        const isTarget = btn.getAttribute("data-nav") === viewName;
+        const indicator = btn.querySelector(".nav-indicator");
+
+        if (isTarget) {
+          btn.classList.add("font-medium", "text-neutral-900", "dark:text-white");
+          btn.classList.remove("text-neutral-500", "dark:text-neutral-400");
+          indicator.classList.remove("scale-x-0");
+          indicator.classList.add("scale-x-100");
+        } else {
+          btn.classList.remove("font-medium", "text-neutral-900", "dark:text-white");
+          btn.classList.add("text-neutral-500", "dark:text-neutral-400");
+          indicator.classList.remove("scale-x-100");
+          indicator.classList.add("scale-x-0");
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ==================== FILTRES & RENDU DE LA GALERIE ==================== */
+    function renderFilters() {
+      const container = document.getElementById("filterContainer");
+      container.innerHTML = "";
+
+      CATEGORIES.forEach((cat) => {
+        const count = cat === "Tout" ? PHOTOS.length : PHOTOS.filter((p) => p.category === cat).length;
+        const isActive = cat === activeCategory;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.onclick = () => setCategory(cat);
+        btn.className = isActive
+          ? "px-4 py-1.5 rounded-full text-xs tracking-wider uppercase bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 transition-all shrink-0"
+          : "px-4 py-1.5 rounded-full text-xs tracking-wider uppercase text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-200/50 dark:hover:bg-neutral-800/60 transition-all shrink-0";
+
+        btn.innerHTML = `${cat} <span class="opacity-60 ml-1 text-[10px]">${String(count).padStart(2, "0")}</span>`;
+        container.appendChild(btn);
+      });
+    }
+
+    function setCategory(category) {
+      activeCategory = category;
+      filteredPhotos = category === "Tout"
+        ? [...PHOTOS]
+        : PHOTOS.filter((p) => p.category === category);
+
+      renderFilters();
+      renderGallery();
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById("galleryGrid");
+      const countLabel = document.getElementById("photoCountLabel");
+
+      const total = filteredPhotos.length;
+      countLabel.textContent = `${String(total).padStart(2, "0")} ${total > 1 ? "œuvres" : "œuvre"}`;
+
+      grid.innerHTML = "";
+
+      filteredPhotos.forEach((photo, index) => {
+        const figure = document.createElement("figure");
+        figure.className = "photo-card group relative overflow-hidden rounded-lg bg-neutral-200 dark:bg-neutral-900 cursor-zoom animate-fade-up";
+        figure.style.animationDelay = `${index * 45}ms`;
+        figure.tabIndex = 0;
+        figure.setAttribute("role", "button");
+        figure.setAttribute("aria-label", `Ouvrir ${photo.title} (${photo.location}) en plein écran`);
+
+        figure.onclick = () => openLightbox(index);
+        figure.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openLightbox(index);
+          }
+        };
+
+        figure.innerHTML = `
+          <img
+            src="${photo.thumb}"
+            alt="${photo.title} — ${photo.location}"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='https://placehold.co/800x1000/262626/e5e5e5?text=${encodeURIComponent(photo.title)}';"
+            class="w-full h-auto block object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+          />
+          <figcaption class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-5 sm:p-6 text-white">
+            <span class="text-[10px] uppercase tracking-[0.22em] text-neutral-300 mb-1">${photo.category} — ${photo.location}</span>
+            <span class="font-serif text-xl sm:text-2xl font-normal tracking-tight">${photo.title}</span>
+          </figcaption>
+        `;
+
+        grid.appendChild(figure);
+      });
+    }
+
+    /* ==================== VISIONNEUSE PLEIN ÉCRAN (LIGHTBOX) ==================== */
+    function openLightbox(index) {
+      currentLightboxIndex = index;
+      updateLightboxContent();
+
+      const lb = document.getElementById("lightbox");
+      lb.classList.remove("hidden");
+      lb.classList.add("flex");
+      document.body.style.overflow = "hidden";
+
+      requestAnimationFrame(() => {
+        lb.classList.remove("opacity-0");
+        lb.classList.add("opacity-100");
+      });
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById("lightbox");
+      lb.classList.remove("opacity-100");
+      lb.classList.add("opacity-0");
+      document.body.style.overflow = "";
+
+      // Quitter le plein écran natif s'il était actif
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+
+      setTimeout(() => {
+        lb.classList.add("hidden");
+        lb.classList.remove("flex");
+      }, 280);
+    }
+
+    function updateLightboxContent() {
+      const photo = filteredPhotos[currentLightboxIndex];
+      if (!photo) return;
+
+      const img = document.getElementById("lbImage");
+      img.style.opacity = "0.25";
+
+      img.onload = () => {
+        img.style.opacity = "1";
+      };
+      img.onerror = () => {
+        img.src = `https://placehold.co/1400x1000/171717/e5e5e5?text=${encodeURIComponent(photo.title)}`;
+        img.style.opacity = "1";
+      };
+      img.src = photo.full;
+      img.alt = `${photo.title} — ${photo.location}`;
+
+      // Compteur formaté (ex. 03 / 12)
+      const currentNum = String(currentLightboxIndex + 1).padStart(2, "0");
+      const totalNum = String(filteredPhotos.length).padStart(2, "0");
+      document.getElementById("lbCounter").textContent = `${currentNum} / ${totalNum}`;
+
+      // Légende
+      document.getElementById("lbCategory").textContent = photo.category;
+      document.getElementById("lbLocation").textContent = photo.location;
+      document.getElementById("lbTitle").textContent = photo.title;
+
+      // EXIF
+      document.getElementById("lbCamera").textContent = photo.exif.camera;
+      document.getElementById("lbFocal").textContent = photo.exif.focal;
+      document.getElementById("lbAperture").textContent = photo.exif.aperture;
+      document.getElementById("lbShutter").textContent = photo.exif.shutter;
+      document.getElementById("lbIso").textContent = photo.exif.iso;
+    }
+
+    function nextPhoto(e) {
+      if (e) e.stopPropagation();
+      currentLightboxIndex = (currentLightboxIndex + 1) % filteredPhotos.length;
+      updateLightboxContent();
+    }
+
+    function prevPhoto(e) {
+      if (e) e.stopPropagation();
+      currentLightboxIndex = (currentLightboxIndex - 1 + filteredPhotos.length) % filteredPhotos.length;
+      updateLightboxContent();
+    }
+
+    function toggleExif() {
+      showExif = !showExif;
+      const exifContainer = document.getElementById("lbExifContainer");
+      const stateLabel = document.getElementById("exifStateLabel");
+
+      stateLabel.textContent = showExif ? "ON" : "OFF";
+      exifContainer.classList.toggle("hidden", !showExif);
+    }
+
+    function toggleNativeFullscreen() {
+      const lb = document.getElementById("lightbox");
+      if (!document.fullscreenElement) {
+        if (lb.requestFullscreen) {
+          lb.requestFullscreen().catch(() => {});
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    }
+
+    function handleStageBackdropClick(event) {
+      // Fermer si l'utilisateur clique sur le fond sombre autour de l'image
+      if (event.target.id === "lbStage") {
+        closeLightbox();
+      }
+    }
+
+    /* ==================== CLAVIER & GESTES TACTILES ==================== */
+    document.addEventListener("keydown", (e) => {
+      const lb = document.getElementById("lightbox");
+      if (lb.classList.contains("hidden")) return;
+
+      if (e.key === "Escape") {
+        closeLightbox();
+      } else if (e.key === "ArrowRight") {
+        nextPhoto();
+      } else if (e.key === "ArrowLeft") {
+        prevPhoto();
+      }
     });
 
-    photos.forEach((photo) => {
-      photo.addEventListener('click', () => {
-        const img = photo.querySelector('img');
-        lightboxImg.src = img.src;
-        lightboxImg.alt = img.alt;
-        lightbox.classList.add('open');
-      });
-    });
+    // Support du swipe gauche/droite sur mobile dans la visionneuse
+    const lbStage = document.getElementById("lbStage");
+    lbStage.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    lbStage.addEventListener("touchend", (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const delta = touchEndX - touchStartX;
+      if (Math.abs(delta) > 45) {
+        if (delta < 0) {
+          nextPhoto();
+        } else {
+          prevPhoto();
+        }
+      }
+    }, { passive: true });
+
+    /* ==================== CONTACT & PRESSE-PAPIERS ==================== */
+    function handleContactSubmit(event) {
+      event.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      const feedback = document.getElementById("formFeedback");
+      const form = document.getElementById("contactForm");
+
+      btn.disabled = true;
+      btn.textContent = "Envoi en cours...";
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = "Envoyer le message";
+        feedback.classList.remove("hidden");
+        form.reset();
+      }, 650);
+    }
+
+    function copyEmail() {
+      const email = "atelier@emilevasseur.fr";
+      const tempInput = document.createElement("textarea");
+      tempInput.value = email;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand("copy");
+        const btn = document.getElementById("copyEmailBtn");
+        btn.textContent = "Copié ✓";
+        setTimeout(() => {
+          btn.textContent = "Copier";
+        }, 2000);
+      } catch (err) {}
+      document.body.removeChild(tempInput);
+    }
+
+    /* ==================== INITIALISATION ==================== */
+    window.onload = function () {
+      initTheme();
+      renderFilters();
+      renderGallery();
+    };
   </script>
 </body>
 </html>
