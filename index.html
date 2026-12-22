@@ -135,8 +135,8 @@
           </button>
           
           <button
-            data-nav="Van aménagé"
-            onclick="switchView('Van aménagé')"
+            data-nav="vanamenage"
+            onclick="switchView('vanamenage')"
             class="nav-btn relative py-1 font-medium text-neutral-900 dark:text-white transition-colors"
           >
             Van aménagé
@@ -349,8 +349,8 @@
               <p class="text-[11px] uppercase tracking-widest text-neutral-400 mb-2">Réseaux &amp; Carnets</p>
               <div class="flex flex-wrap items-center gap-5 text-xs uppercase tracking-wider">
                 <a href="#instagram" onclick="event.preventDefault()" class="hover:opacity-60 transition-opacity">Instagram ↗</a>
-                <a href="#behance" onclick="event.preventDefault()" class="hover:opacity-60 transition-opacity">Behance ↗</a>
-                <a href="#glass" onclick="event.preventDefault()" class="hover:opacity-60 transition-opacity">Glass.photo ↗</a>
+                <a href="#behance" onclick="event.preventDefault()" class="hover:opacity-60 transition-opacity">Linkedin ↗</a>
+                <a href="https://www.flickr.com/people/195710188@N05/" onclick="event.preventDefault()" class="hover:opacity-60 transition-opacity">Flickr ↗</a>
               </div>
             </div>
           </div>
@@ -738,7 +738,7 @@
 
     /* ==================== NAVIGATION ENTRE LES 3 VUES ==================== */
     function switchView(viewName) {
-      const views = ["galerie", "apropos", "contact", "van aménagé"];
+      const views = ["galerie", "apropos", "contact", "vanamenage"];
       views.forEach((v) => {
         const section = document.getElementById(`view-${v}`);
         if (v === viewName) {
